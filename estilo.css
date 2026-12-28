@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fbf8f2;
+  --card: #ffffff;
+  --ink: #1b1f2a;
+  --suave: #5d6170;
+  --linha: #e6e0d4;
+  --verm: #d93a26;
+  --verde: #2f7d4f;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121a2e; --card: #1b2540; --ink: #f3efe6; --suave: #a9afc2; --linha: #2c3757; --verde: #6fcf97; }
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", Roboto, sans-serif;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: inherit; }
+button, select, input { font: inherit; }
+
+.topo {
+  background: var(--verm);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: calc(env(safe-area-inset-top) + 18px) 18px 20px;
+}
+.torii { width: 74px; flex: none; fill: #fff; }
+.topo h1 { margin: 0; font-size: 30px; line-height: 1.05; font-weight: 800; }
+.status { margin: 6px 0 0; font-size: 15px; opacity: .95; }
+
+main { max-width: 720px; margin: 0 auto; padding: 0 16px 24px; }
+section { margin-top: 22px; }
+
+.painel { margin-top: -2px; }
+.iniciar {
+  display: block; width: 100%;
+  margin-top: 18px;
+  min-height: 64px;
+  border: 0; border-radius: 16px;
+  background: var(--ink); color: var(--bg);
+  font-size: 21px; font-weight: 700;
+  cursor: pointer;
+}
+.iniciar.ativo { background: transparent; color: var(--ink); border: 2px solid var(--linha); font-size: 17px; min-height: 52px; }
+
+.agora {
+  margin-top: 16px;
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  padding: 16px;
+}
+.rotulo { margin: 0; color: var(--verm); font-weight: 700; font-size: 15px; }
+.agora h2 { margin: 2px 0 8px; font-size: 24px; line-height: 1.15; }
+.texto { margin: 0; max-height: 40vh; overflow-y: auto; }
+.controles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.controles button, .lista button, .secundario {
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--linha);
+  background: var(--bg); color: var(--ink);
+  font-weight: 600; cursor: pointer;
+}
+#btnPausa { background: var(--verm); border-color: var(--verm); color: #fff; }
+.fila { margin: 10px 0 0; color: var(--suave); font-size: 15px; }
+.fila:empty { display: none; }
+
+.secao { font-size: 22px; margin: 0 0 8px; }
+.vazio, .nota { color: var(--suave); font-size: 15px; margin: 6px 0; }
+.nota:empty { display: none; }
+.cidade { font-size: 15px; color: var(--suave); margin: 16px 0 4px; font-weight: 700; }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+}
+.lista .info { flex: 1; }
+.lista .nome { font-weight: 650; line-height: 1.25; }
+.lista .meta { font-size: 14px; color: var(--suave); }
+.lista .ouvido { color: var(--verde); }
+.lista .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--linha); margin-left: 4px; }
+.lista button { flex: none; padding: 0 16px; }
+.lista li.tocando .nome { color: var(--verm); }
+
+.ajustes {
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  padding: 4px 16px;
+  margin-top: 12px;
+}
+.ajustes summary { font-weight: 700; padding: 12px 0; cursor: pointer; min-height: 44px; }
+.ajustes label { display: block; margin: 0 0 14px; font-size: 15px; color: var(--suave); }
+.ajustes select, .ajustes input[type=range] { display: block; width: 100%; margin-top: 4px; }
+.ajustes select { min-height: 46px; font-size: 16px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--linha); background: var(--bg); color: var(--ink); }
+.ajustes .check { display: flex; gap: 10px; align-items: flex-start; color: var(--ink); }
+.ajustes .check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--verm); }
+.secundario { width: 100%; margin-bottom: 14px; }
+.dicas { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
+.dicas li { margin-bottom: 8px; }
+
+.rodape { max-width: 720px; margin: 0 auto; padding: 8px 16px calc(env(safe-area-inset-bottom) + 24px); font-size: 13px; color: var(--suave); }
+
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--verm); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }

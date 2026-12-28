@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guia do Japão</title>
+<meta name="description" content="Guia de viagem por GPS que narra em português os lugares por onde você passa no Japão.">
+<meta name="theme-color" content="#d93a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Guia Japão">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <svg class="torii" viewBox="0 0 120 90" aria-hidden="true">
+    <path d="M6 14 Q60 2 114 14 L112 22 Q60 12 8 22 Z"/>
+    <rect x="16" y="28" width="88" height="7" rx="1"/>
+    <rect x="25" y="20" width="9" height="68" rx="1"/>
+    <rect x="86" y="20" width="9" height="68" rx="1"/>
+    <rect x="56" y="21" width="8" height="10"/>
+  </svg>
+  <div>
+    <h1>Guia do Japão</h1>
+    <p id="status" class="status">Toque em "Iniciar passeio" para começar.</p>
+  </div>
+</header>
+
+<main>
+  <section class="painel">
+    <button id="btnIniciar" class="iniciar" type="button">Iniciar passeio</button>
+
+    <div id="agora" class="agora" hidden>
+      <p class="rotulo" id="agoraRotulo">Narrando</p>
+      <h2 id="agoraNome"></h2>
+      <p id="agoraTexto" class="texto"></p>
+      <div class="controles">
+        <button id="btnPausa" type="button">Pausar</button>
+        <button id="btnPular" type="button">Pular</button>
+        <button id="btnRepetir" type="button">Repetir</button>
+      </div>
+      <p id="fila" class="fila"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="secao">Perto de você</h2>
+    <p id="pertoVazio" class="vazio">Assim que o GPS encontrar sua posição, os lugares próximos aparecem aqui.</p>
+    <ul id="perto" class="lista"></ul>
+    <p id="wikiInfo" class="nota"></p>
+  </section>
+
+  <section>
+    <h2 class="secao">Roteiro</h2>
+    <p class="nota">Toque em "Ouvir" para escutar qualquer lugar agora, mesmo longe dele.</p>
+    <div id="roteiro"></div>
+  </section>
+
+  <section>
+    <details class="ajustes">
+      <summary>Ajustes</summary>
+      <label>Narração
+        <select id="modo">
+          <option value="adulto">Adulto (completa)</option>
+          <option value="criancas">Crianças (curta e divertida)</option>
+        </select>
+      </label>
+      <label>Avisar quando eu estiver a
+        <select id="raio">
+          <option value="60">60 metros</option>
+          <option value="120">120 metros</option>
+          <option value="200">200 metros</option>
+          <option value="350">350 metros</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="wiki"> Narrar também outros lugares próximos (Wikipédia, precisa de internet)</label>
+      <label>Voz
+        <select id="voz"></select>
+      </label>
+      <label>Velocidade da fala: <span id="velValor"></span>
+        <input type="range" id="vel" min="0.7" max="1.3" step="0.05">
+      </label>
+      <label>Modo teste: fingir que estou em
+        <select id="sim"></select>
+      </label>
+      <button id="btnEsquecer" type="button" class="secundario">Narrar de novo os lugares já ouvidos</button>
+    </details>
+
+    <details class="ajustes">
+      <summary>Dicas para o passeio</summary>
+      <ul class="dicas">
+        <li><b>AirPods:</b> conecte antes de iniciar. A voz sai só nos fones. Para duas pessoas ouvirem no mesmo iPhone, use Central de Controle › ícone de áudio › Compartilhar Áudio.</li>
+        <li><b>Tela ligada:</b> o guia só funciona com a tela acesa e esta página aberta. O app tenta manter a tela acesa sozinho; se ela apagar, vá em Ajustes › Tela e Brilho › Bloqueio Automático › Nunca durante o passeio. Leve bateria externa.</li>
+        <li><b>Ícone na tela inicial:</b> no Safari, toque em Compartilhar › Adicionar à Tela de Início. Assim ele abre como um app.</li>
+        <li><b>Sem som?</b> Confira o volume e, se precisar, desligue o modo silencioso do iPhone.</li>
+        <li><b>GPS negado?</b> Ajustes › Privacidade e Segurança › Serviços de Localização › Safari › "Durante o Uso".</li>
+        <li><b>Voz melhor:</b> em Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil), baixe uma voz "Aprimorada". Se ela aparecer na lista de vozes acima, escolha-a.</li>
+        <li><b>Família:</b> cada pessoa pode abrir este mesmo link no próprio celular e escolher a narração adulto ou crianças.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer class="rodape">
+  Os textos da Wikipédia são de <a href="https://pt.wikipedia.org">pt.wikipedia.org</a>, sob licença CC BY-SA.
+  <span id="versao"></span>
+</footer>
+
+<script src="lugares.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
