@@ -1,6 +1,6 @@
 'use strict';
 {
-  const VERSAO = '2026-12-28.3';
+  const VERSAO = '2026-12-28.4';
   const $ = id => document.getElementById(id);
 
   // ---------- armazenamento local ----------
@@ -8,7 +8,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } }
   };
-  const PADRAO = { modo: 'adulto', raio: 120, wiki: true, voz: '', vel: 1 };
+  const PADRAO = { raio: 120, wiki: true, voz: '', vel: 1 };
   const cfg = Object.assign({}, PADRAO, LS.get('gj.cfg', {}));
   const salvarCfg = () => LS.set('gj.cfg', cfg);
   let narrados = LS.get('gj.narrados', {});           // id -> momento em que foi narrado
@@ -43,7 +43,7 @@
   // Tira os macrons (ō, ū) que atrapalham a voz e divide em frases curtas.
   const paraFala = t => t.normalize('NFD').replace(/\u0304/g, '').normalize('NFC');
   const frases = t => (t.match(/[^.!?…]+[.!?…]*["”']?\s*/g) || [t]).map(s => s.trim()).filter(Boolean);
-  const textoDe = item => (cfg.modo === 'criancas' && item.criancas) || item.texto;
+  const textoDe = item => item.texto;
 
   // ---------- voz ----------
   const temVoz = 'speechSynthesis' in window;
@@ -262,7 +262,7 @@
         if (texto.length < 40) continue;
         st.wiki.set('w' + pg.pageid, {
           id: 'w' + pg.pageid, nome: pg.title, lat: c.lat, lon: c.lon, fonte: 'wiki',
-          texto, criancas: limpar(pg.extract, 2),
+          texto,
           url: 'https://pt.wikipedia.org/?curid=' + pg.pageid
         });
       }
@@ -350,7 +350,6 @@
 
   // ---------- ajustes ----------
   function montarAjustes() {
-    $('modo').value = cfg.modo;
     $('raio').value = String(cfg.raio);
     $('wiki').checked = cfg.wiki;
     $('vel').value = String(cfg.vel);
@@ -362,7 +361,6 @@
     $('versao').textContent = ' Versão ' + VERSAO + '.';
   }
 
-  $('modo').addEventListener('change', e => { cfg.modo = e.target.value; salvarCfg(); render(); });
   $('raio').addEventListener('change', e => { cfg.raio = Number(e.target.value); salvarCfg(); verificar(); render(); });
   $('wiki').addEventListener('change', e => { cfg.wiki = e.target.checked; salvarCfg(); if (cfg.wiki) { st.wikiUlt = null; buscarWiki(); } render(); });
   $('voz').addEventListener('change', e => { cfg.voz = e.target.value; salvarCfg(); });
