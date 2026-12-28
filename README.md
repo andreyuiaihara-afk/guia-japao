@@ -21,4 +21,4 @@ Guia de viagem por GPS que narra em português os lugares por onde você passa.
 | `index.html`, `estilo.css` | A tela. |
 | `sw.js`, `manifest.webmanifest`, `icones/` | Funcionar como app na tela inicial e abrir com internet fraca. |
 
-Os textos iniciais cobrem pontos clássicos de Tóquio, Quioto, Nara, Osaka, Hiroshima e Miyajima e serão ajustados ao roteiro da viagem.
+O roteiro cobre Tóquio (incluindo Ariake e Odaiba), Okinawa (Naha e o norte da ilha), Hiroshima e Miyajima.

@@ -1,6 +1,6 @@
 'use strict';
 {
-  const VERSAO = '2026-12-28.4';
+  const VERSAO = '2026-12-28.5';
   const $ = id => document.getElementById(id);
 
   // ---------- armazenamento local ----------
