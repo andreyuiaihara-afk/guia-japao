@@ -1,6 +1,6 @@
 'use strict';
 {
-  const VERSAO = '2026-12-28.5';
+  const VERSAO = '2026-12-28.6';
   const $ = id => document.getElementById(id);
 
   // ---------- armazenamento local ----------
@@ -248,7 +248,8 @@
     const url = 'https://pt.wikipedia.org/w/api.php?' + new URLSearchParams({
       action: 'query', format: 'json', formatversion: '2', origin: '*',
       generator: 'geosearch', ggscoord: `${p.lat}|${p.lon}`, ggsradius: '1500', ggslimit: '20',
-      prop: 'coordinates|extracts', exintro: '1', explaintext: '1', exlimit: '20'
+      prop: 'coordinates|extracts|pageimages', exintro: '1', explaintext: '1', exlimit: '20',
+      piprop: 'thumbnail|name', pithumbsize: '640', pilimit: '20'
     });
     try {
       const r = await fetch(url);
@@ -263,7 +264,8 @@
         st.wiki.set('w' + pg.pageid, {
           id: 'w' + pg.pageid, nome: pg.title, lat: c.lat, lon: c.lon, fonte: 'wiki',
           texto,
-          url: 'https://pt.wikipedia.org/?curid=' + pg.pageid
+          url: 'https://pt.wikipedia.org/?curid=' + pg.pageid,
+          foto: pg.thumbnail ? { src: pg.thumbnail.source, arquivo: pg.pageimage || '' } : null
         });
       }
       for (const [k, w] of st.wiki) if (dist(p, w) > 5000) st.wiki.delete(k);
@@ -285,6 +287,62 @@
     render();
   }
 
+  // ---------- fotos ----------
+  // Busca na Wikipédia em inglês a foto de cada lugar do roteiro: pelo título (campo wiki) ou,
+  // sem título, pelo artigo com foto mais próximo das coordenadas. Guarda o resultado no celular.
+  const FOTOS = 'gj.fotos.v1';
+  const fotos = LS.get(FOTOS, {});
+  let buscandoFotos = false;
+  const fotoDe = item => item.foto || (fotos[item.id] && fotos[item.id].src ? fotos[item.id] : null);
+  const API_EN = 'https://en.wikipedia.org/w/api.php?';
+  const BASE_FOTO = { action: 'query', format: 'json', formatversion: '2', origin: '*', piprop: 'thumbnail|name', pithumbsize: '640' };
+
+  async function buscarFotos() {
+    if (buscandoFotos) return;
+    const faltam = lugares.filter(l => !fotos[l.id] || (!fotos[l.id].src && Date.now() - fotos[l.id].t > 864e5));
+    if (!faltam.length) { aquecerFotos(); return; }
+    buscandoFotos = true;
+    try {
+      const comTitulo = faltam.filter(l => l.wiki);
+      for (let i = 0; i < comTitulo.length; i += 40) {
+        const lote = comTitulo.slice(i, i + 40);
+        const r = await fetch(API_EN + new URLSearchParams(Object.assign({}, BASE_FOTO, {
+          prop: 'pageimages', pilimit: '50', redirects: '1', titles: lote.map(l => l.wiki).join('|')
+        })));
+        const j = await r.json();
+        const q = j.query || {};
+        const mapa = {};
+        (q.normalized || []).concat(q.redirects || []).forEach(n => { mapa[n.from] = n.to; });
+        const final = t => { let x = t; for (let k = 0; k < 4 && mapa[x]; k++) x = mapa[x]; return x; };
+        const pags = {};
+        (q.pages || []).forEach(p => { pags[p.title] = p; });
+        lote.forEach(l => { const p = pags[final(l.wiki)]; if (p && p.thumbnail) fotos[l.id] = { src: p.thumbnail.source, arquivo: p.pageimage || '' }; });
+      }
+      for (const l of faltam.filter(l => !(fotos[l.id] && fotos[l.id].src))) {
+        const r = await fetch(API_EN + new URLSearchParams(Object.assign({}, BASE_FOTO, {
+          prop: 'pageimages|coordinates', pilimit: '10', generator: 'geosearch',
+          ggscoord: `${l.lat}|${l.lon}`, ggsradius: '300', ggslimit: '10'
+        })));
+        const j = await r.json();
+        const ps = ((j.query && j.query.pages) || []).filter(p => p.thumbnail && p.coordinates && p.coordinates[0]);
+        ps.sort((a, b) => dist(l, a.coordinates[0]) - dist(l, b.coordinates[0]));
+        fotos[l.id] = ps[0] ? { src: ps[0].thumbnail.source, arquivo: ps[0].pageimage || '' } : { t: Date.now() };
+      }
+      LS.set(FOTOS, fotos);
+      aquecerFotos();
+    } catch { /* sem internet: tenta de novo na próxima abertura */ }
+    finally { buscandoFotos = false; render(); }
+  }
+
+  // Baixa as fotos em segundo plano para ficarem guardadas (o sw.js as mantém no celular).
+  let aquecidas = false;
+  function aquecerFotos() {
+    if (aquecidas) return;
+    aquecidas = true;
+    Object.values(fotos).forEach(f => { if (f.src) { const im = new Image(); im.src = f.src; } });
+  }
+  const creditoFoto = f => f.arquivo ? 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.arquivo.replace(/ /g, '_')) : 'https://commons.wikimedia.org';
+
   // ---------- desenho da tela ----------
   function linha(item, d) {
     const tocando = st.atual && st.atual.id === item.id;
@@ -293,7 +351,9 @@
     if (d != null) partes.push(fmtDist(d));
     if (recente(item.id)) partes.push('<span class="ouvido">já ouvido</span>');
     const tag = item.fonte === 'wiki' ? '<span class="tag">Wikipédia</span>' : '';
-    return `<li class="${tocando ? 'tocando' : ''}">
+    const f = fotoDe(item);
+    const mini = `<div class="mini">${f ? `<img src="${esc(f.src)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+    return `<li class="${tocando ? 'tocando' : ''}">${mini}
       <div class="info"><div class="nome">${esc(item.nome)}${tag}</div><div class="meta">${partes.join(' · ')}</div></div>
       <button type="button" data-ouvir="${esc(item.id)}">${tocando ? 'Tocando' : 'Ouvir'}</button></li>`;
   }
@@ -320,6 +380,13 @@
     if (it) {
       $('agoraRotulo').textContent = st.atual ? (st.pausado ? 'Pausado' : 'Narrando agora') : 'Última narração';
       $('agoraNome').textContent = it.nome;
+      const f = fotoDe(it);
+      const fig = $('agoraFigura');
+      if (f) {
+        if ($('agoraFoto').getAttribute('src') !== f.src) $('agoraFoto').src = f.src;
+        $('agoraCredito').href = creditoFoto(f);
+        fig.hidden = false;
+      } else fig.hidden = true;
       $('agoraTexto').textContent = textoDe(it);
       $('btnPausa').textContent = st.pausado ? 'Continuar' : 'Pausar';
       $('btnPausa').disabled = !st.atual;
@@ -410,6 +477,7 @@
     $('status').textContent = 'Este navegador não tem síntese de voz. Use o Safari no iPhone.';
   }
   render();
+  buscarFotos();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

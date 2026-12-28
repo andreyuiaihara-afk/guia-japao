@@ -36,6 +36,10 @@
     <button id="btnIniciar" class="iniciar" type="button">Iniciar passeio</button>
 
     <div id="agora" class="agora" hidden>
+      <figure id="agoraFigura" class="foto" hidden>
+        <img id="agoraFoto" alt="" onerror="this.parentElement.hidden=true">
+        <figcaption><a id="agoraCredito" href="https://commons.wikimedia.org" target="_blank" rel="noopener">Foto: Wikimedia Commons (ver autor e licença)</a></figcaption>
+      </figure>
       <p class="rotulo" id="agoraRotulo">Narrando</p>
       <h2 id="agoraNome"></h2>
       <p id="agoraTexto" class="texto"></p>
@@ -102,7 +106,7 @@
 </main>
 
 <footer class="rodape">
-  Os textos da Wikipédia são de <a href="https://pt.wikipedia.org">pt.wikipedia.org</a>, sob licença CC BY-SA.
+  Os textos da Wikipédia são de <a href="https://pt.wikipedia.org">pt.wikipedia.org</a>, sob licença CC BY-SA. As fotos vêm da Wikipédia e do Wikimedia Commons, com licenças livres; toque no crédito de cada foto para ver o autor.
   <span id="versao"></span>
 </footer>
 
