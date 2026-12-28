@@ -9,8 +9,8 @@ Guia de viagem por GPS que narra em português os lugares por onde você passa.
 - Abra o link no Safari do iPhone e toque em **Iniciar passeio**.
 - O app acompanha o GPS. Ao chegar perto de um lugar do roteiro, lê o texto em voz alta (nos AirPods, se estiverem conectados).
 - Fora do roteiro, pode narrar outros lugares próximos a partir de artigos da Wikipédia em português (precisa de internet).
-- Narração **adulto** ou **crianças**, escolhida nos Ajustes de cada celular.
-- **Modo teste** nos Ajustes: finge que você está num lugar do roteiro, para testar em casa.
+- Narração **adulto** ou **crianças**, escolhida nas Configurações do guia, em cada celular.
+- **Modo teste** nas Configurações do guia: finge que você está num lugar do roteiro, para testar em casa.
 - A tela precisa ficar acesa com a página aberta (limitação de apps web no iPhone).
 
 ## Arquivos
