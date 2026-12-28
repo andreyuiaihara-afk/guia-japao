@@ -1,6 +1,6 @@
 'use strict';
 {
-  const VERSAO = '2026-12-28';
+  const VERSAO = '2026-12-28.3';
   const $ = id => document.getElementById(id);
 
   // ---------- armazenamento local ----------
@@ -52,20 +52,37 @@
     if (!temVoz) return;
     const todas = speechSynthesis.getVoices();
     const pt = todas.filter(v => /^pt/i.test(v.lang));
-    pt.sort((a, b) => (/br/i.test(b.lang) - /br/i.test(a.lang)) || a.name.localeCompare(b.name));
-    st.vozes = pt;
+    // Ordem: português do Brasil primeiro, depois a melhor qualidade (Premium > Aprimorada > padrão).
+    pt.sort((a, b) => (/br/i.test(b.lang) - /br/i.test(a.lang)) || (qualidade(b) - qualidade(a)) || a.name.localeCompare(b.name));
+    // Chave única de cada voz, mesmo quando o iPhone repete nome e identificador.
+    const vistos = {};
+    st.vozes = pt.map(v => { const n = (vistos[v.voiceURI] = (vistos[v.voiceURI] || 0) + 1); return { v, chave: v.voiceURI + '#' + n }; });
+    const nomes = {};
+    st.vozes.forEach(x => { const k = x.v.name + x.v.lang; nomes[k] = (nomes[k] || 0) + 1; });
+    const cont = {};
     const sel = $('voz');
-    sel.innerHTML = pt.length
-      ? pt.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')
+    sel.innerHTML = st.vozes.length
+      ? st.vozes.map(x => {
+          const k = x.v.name + x.v.lang;
+          const q = ['', ' · Aprimorada', ' · Premium'][qualidade(x.v)];
+          const extra = !q && nomes[k] > 1 ? ` · opção ${(cont[k] = (cont[k] || 0) + 1)}` : '';
+          return `<option value="${esc(x.chave)}">${esc(x.v.name)} (${esc(x.v.lang)})${q}${extra}</option>`;
+        }).join('')
       : '<option value="">Voz padrão do aparelho</option>';
-    const v = vozEscolhida();
-    if (v) sel.value = v.voiceURI;
+    const e = escolhida();
+    if (e) sel.value = e.chave;
   }
-  function vozEscolhida() {
-    return st.vozes.find(v => v.voiceURI === cfg.voz)
-      || st.vozes.find(v => /pt[-_]br/i.test(v.lang))
+  function qualidade(v) {
+    const s = (v.voiceURI + ' ' + v.name).toLowerCase();
+    return /premium/.test(s) ? 2 : /enhanced|aprimorad/.test(s) ? 1 : 0;
+  }
+  function escolhida() {
+    return st.vozes.find(x => x.chave === cfg.voz)
+      || st.vozes.find(x => x.v.voiceURI === cfg.voz)
+      || st.vozes.find(x => /pt[-_]br/i.test(x.v.lang))
       || st.vozes[0] || null;
   }
+  function vozEscolhida() { const e = escolhida(); return e ? e.v : null; }
 
   function pararFala() {
     st.token++;
@@ -349,6 +366,15 @@
   $('raio').addEventListener('change', e => { cfg.raio = Number(e.target.value); salvarCfg(); verificar(); render(); });
   $('wiki').addEventListener('change', e => { cfg.wiki = e.target.checked; salvarCfg(); if (cfg.wiki) { st.wikiUlt = null; buscarWiki(); } render(); });
   $('voz').addEventListener('change', e => { cfg.voz = e.target.value; salvarCfg(); });
+  $('btnTestarVoz').addEventListener('click', () => {
+    if (!temVoz) return;
+    if (st.atual) st.pausado = true;
+    pararFala();
+    const u = new SpeechSynthesisUtterance('Olá! Esta é a voz que vai narrar o passeio pelo Japão. Bem-vindos a Quioto!');
+    u.lang = 'pt-BR'; const v = vozEscolhida(); if (v) u.voice = v; u.rate = cfg.vel;
+    speechSynthesis.speak(u);
+    render();
+  });
   $('vel').addEventListener('input', e => { cfg.vel = Number(e.target.value); $('velValor').textContent = cfg.vel.toFixed(2).replace('.', ',') + '×'; salvarCfg(); });
   $('sim').addEventListener('change', e => {
     const l = lugares.find(x => x.id === e.target.value);
